@@ -26,7 +26,12 @@ public class PostWriteUseCase {
         String tip = memberApiClient.getRandomSecureTip();
         Post created = postRepository.save(post);
 
-        eventPublisher.publish(new PostCreatedEvent(author.getId()));
+        eventPublisher.publish(new PostCreatedEvent(
+                created.getId(),
+                title,
+                author.getId(),
+                author.getNickname()
+        ));
 
         return new RsData<>("201-1", tip, created);
     }

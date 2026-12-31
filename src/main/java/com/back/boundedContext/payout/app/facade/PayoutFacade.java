@@ -4,7 +4,6 @@ import com.back.boundedContext.payout.app.support.PayoutSupport;
 import com.back.boundedContext.payout.app.usecase.*;
 import com.back.boundedContext.payout.domain.PayoutCandidateItem;
 import com.back.shared.member.dto.MemberDto;
-import com.back.shared.payout.dto.PayoutMemberDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

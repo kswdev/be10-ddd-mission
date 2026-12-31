@@ -26,8 +26,8 @@ public class PostFacade {
         return postWriteUseCase.write(author, title, content);
     }
 
-    public void syncMember(MemberDto memberDto) {
-        postSyncMemberUseCase.syncMember(memberDto);
+    public PostMember syncMember(MemberDto memberDto) {
+        return postSyncMemberUseCase.syncMember(memberDto);
     }
 
     public Optional<Post> findById(int id) {

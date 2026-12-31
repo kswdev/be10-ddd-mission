@@ -19,7 +19,7 @@ public class MemberEventListener {
     @TransactionalEventListener(phase = AFTER_COMMIT)
     @Transactional(propagation = REQUIRES_NEW)
     public void consumePostCreatedEvent(PostCreatedEvent event) {
-        memberFacade.rewardPostCreation(event.getCreatorId());
+        memberFacade.rewardPostCreation(event.creatorId());
     }
 
     @TransactionalEventListener(phase = AFTER_COMMIT)

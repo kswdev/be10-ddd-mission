@@ -16,8 +16,6 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import static com.back.boundedContext.cash.domain.EventType.*;
-import static com.back.shared.payout.event.settlement.PayoutSettlementCategory.SALES_AMOUNT;
-import static com.back.shared.payout.event.settlement.PayoutSettlementCategory.SALES_FEE;
 
 @Service
 @RequiredArgsConstructor

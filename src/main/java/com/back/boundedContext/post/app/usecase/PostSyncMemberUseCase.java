@@ -14,7 +14,7 @@ public class PostSyncMemberUseCase {
     private final PostMemberRepository postMemberRepository;
 
     @Transactional
-    public void syncMember(MemberDto memberDto) {
-        postMemberRepository.save(PostMember.of(memberDto));
+    public PostMember syncMember(MemberDto memberDto) {
+        return postMemberRepository.save(PostMember.of(memberDto));
     }
 }
