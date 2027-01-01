@@ -1,0 +1,11 @@
+name: shop-search
+services:
+  elasticsearch:
+    build: .
+    image: elasticsearch:nori
+    ports:
+      - "127.0.0.1:9200:9200"   # 내 컴퓨터에서만 접속
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false   # 연습용. 배포할 때는 끄지 않는다
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
