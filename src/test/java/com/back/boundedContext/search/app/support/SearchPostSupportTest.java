@@ -1,7 +1,7 @@
 package com.back.boundedContext.search.app.support;
 
 import com.back.boundedContext.config.TestContainersConfiguration;
-import com.back.boundedContext.search.app.usecase.SearchPostCommand;
+import com.back.boundedContext.search.app.usecase.SearchPostCondition;
 import com.back.boundedContext.search.app.usecase.SearchPostCreateUseCase;
 import com.back.boundedContext.search.domain.SearchPost;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +44,7 @@ class SearchPostSupportTest {
     @Test
     void when_search_title_notebook_then_return_samsung_notebook_guide() {
         //given
-        SearchPostCommand postCommand = new SearchPostCommand("노트북");
+        SearchPostCondition postCommand = new SearchPostCondition("노트북");
         Pageable pageable = PageRequest.of(0, 5);
 
         //when

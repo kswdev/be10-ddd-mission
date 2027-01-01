@@ -1,6 +1,6 @@
 package com.back.boundedContext.search.app.support;
 
-import com.back.boundedContext.search.app.usecase.SearchPostCommand;
+import com.back.boundedContext.search.app.usecase.SearchPostCondition;
 import com.back.boundedContext.search.domain.SearchPost;
 import com.back.boundedContext.search.out.repository.SearchPostRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ public class SearchPostSupport {
 
     private final SearchPostRepository postRepository;
 
-    public Page<SearchPost> searchPost(SearchPostCommand postCommand, Pageable pageable) {
-        return postRepository.findByTitle(postCommand.title(), pageable);
+    public Page<SearchPost> searchPost(SearchPostCondition postCondition, Pageable pageable) {
+        return postRepository.findByTitle(postCondition.title(), pageable);
     }
 }

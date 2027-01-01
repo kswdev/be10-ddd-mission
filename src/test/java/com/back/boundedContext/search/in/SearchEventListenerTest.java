@@ -2,6 +2,7 @@ package com.back.boundedContext.search.in;
 
 import com.back.boundedContext.search.app.facade.SearchPostFacade;
 import com.back.boundedContext.search.app.usecase.SearchPostCreateUseCase;
+import com.back.boundedContext.search.in.event.SearchEventListener;
 import com.back.boundedContext.search.out.repository.SearchPostRepository;
 import com.back.shared.post.event.PostCreatedEvent;
 import org.junit.jupiter.api.BeforeEach;

@@ -1,4 +1,4 @@
-package com.back.boundedContext.search.in;
+package com.back.boundedContext.search.in.event;
 
 import com.back.boundedContext.search.app.facade.SearchPostFacade;
 import com.back.boundedContext.search.domain.SearchPost;

@@ -20,7 +20,6 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Configuration
-@Slf4j
 public class MarketDataInit {
     private final MarketDataInit self;
     private final MarketFacade marketFacade;
