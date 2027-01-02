@@ -51,25 +51,25 @@ services:
       timeout: 3s
       retries: 20
 
-    console:
-      image: docker.redpanda.com/redpandadata/console:latest
-      ports:
-        - "8090:8080"
-      entrypoint: /bin/sh
-      command: -c 'echo "$$CONSOLE_CONFIG_FILE" > /tmp/config.yml; /app/console'
-      environment:
-        CONFIG_FILEPATH: /tmp/config.yml
-        CONSOLE_CONFIG_FILE: |
-          kafka:
-            brokers: ["redpanda:9092"]        # ✅ 도커 내부 클라이언트는 internal 리스너 사용
-          redpanda:
-            adminApi:
-              enabled: true
-              urls: ["http://redpanda:9644"]  # ✅ 도커 내부에서 admin api 접근
-
-      depends_on:
+  console:
+    image: docker.redpanda.com/redpandadata/console:latest
+    ports:
+      - "8090:8080"
+    entrypoint: /bin/sh
+    command: -c 'echo "$$CONSOLE_CONFIG_FILE" > /tmp/config.yml; /app/console'
+    environment:
+      CONFIG_FILEPATH: /tmp/config.yml
+      CONSOLE_CONFIG_FILE: |
+        kafka:
+          brokers: ["redpanda:9092"]        # ✅ 도커 내부 클라이언트는 internal 리스너 사용
         redpanda:
-          condition: service_healthy  # ✅ "실행 순서"가 아니라 "준비 완료"를 보장
+          adminApi:
+            enabled: true
+            urls: ["http://redpanda:9644"]  # ✅ 도커 내부에서 admin api 접근
+
+    depends_on:
+      redpanda:
+        condition: service_healthy  # ✅ "실행 순서"가 아니라 "준비 완료"를 보장
 
 volumes:
   redpanda_data:

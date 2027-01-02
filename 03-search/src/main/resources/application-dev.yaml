@@ -1,0 +1,18 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=MySQL
+
+  kafka:
+    bootstrap-servers: localhost:19092
+    consumer:
+      auto-offset-reset: latest
+
+  docker:
+    compose:
+      file: ./03-search/docker/docker-compose.yaml
+
+post-api:
+  base-url: http://localhost:8080
