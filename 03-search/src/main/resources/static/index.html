@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>작은 쇼핑몰</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 32px; color: #1c2430; background: #f5f7fa; }
+  main { max-width: 1040px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 16px; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  input, select, button { font-size: 18px; padding: 10px 14px; border: 1px solid #c3cbd6; border-radius: 8px; background: #fff; }
+  .box { position: relative; flex: 1; min-width: 220px; }
+  #keyword { width: 100%; box-sizing: border-box; }
+  #auto { position: absolute; z-index: 1; top: 100%; left: 0; right: 0; margin: 4px 0 0; padding: 6px 0; list-style: none; background: #fff; border: 1px solid #c3cbd6; border-radius: 8px; }
+  #auto li { padding: 8px 14px; cursor: pointer; }
+  #auto li:hover { background: #e4edfb; }
+  button { background: #1f5fbf; color: #fff; border: 0; cursor: pointer; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  section { background: #fff; border: 1px solid #dbe1e9; border-radius: 12px; padding: 20px; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  .count { font-size: 34px; font-weight: 700; margin-bottom: 8px; }
+  li { padding: 5px 0; font-size: 17px; }
+  li small { color: #647083; }
+  .new { margin-top: 24px; }
+  #cut { margin-bottom: 12px; }
+  #cutText { flex: 1; min-width: 220px; }
+  #pieces { display: flex; gap: 8px; flex-wrap: wrap; min-height: 40px; font-size: 18px; }
+  #pieces b { background: #e4edfb; color: #17457f; border-radius: 6px; padding: 6px 12px; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>작은 쇼핑몰</h1>
+  <form id="search">
+    <div class="box"><input id="keyword" placeholder="찾을 상품" value="노트북" autocomplete="off"><ul id="auto" hidden></ul></div>
+    <select id="category">
+      <option value="">모든 카테고리</option>
+      <option>전자기기</option><option>액세서리</option><option>문구</option><option>신발</option><option>의류</option>
+    </select>
+    <button>찾기</button>
+  </form>
+  <div class="cols">
+    <section><h2>DB (LIKE)</h2><div class="count" id="dbCount">-</div><ul id="db"></ul></section>
+    <section><h2>엘라스틱서치</h2><div class="count" id="esCount">-</div><ul id="es"></ul></section>
+  </div>
+  <section class="new">
+    <h2>이렇게 쪼개집니다</h2>
+    <form id="cut">
+      <input id="cutText" value="삼성전자노트북">
+      <button>쪼개기</button>
+    </form>
+    <div id="pieces"></div>
+  </section>
+  <form id="create" class="new">
+    <input id="newName" placeholder="새 상품 이름" value="갤럭시노트북">
+    <button>전자기기로 등록</button><span id="msg"></span>
+  </form>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+async function load(url, box, pick) {
+  $(box).innerHTML = '';
+  try {
+    const res = await fetch(url);
+    if (!res.ok) { $(box + 'Count').textContent = res.status === 404 ? '아직 없음' : '오류 ' + res.status; return; }
+    const { total, items } = pick(await res.json());
+    $(box + 'Count').textContent = total + '건';
+    for (const p of items) {
+      const li = document.createElement('li'), small = document.createElement('small');
+      li.textContent = p.name + ' '; small.textContent = p.category; li.append(small); $(box).append(li);
+    }
+  } catch (e) { $(box + 'Count').textContent = '연결 안 됨'; }
+}
+function find() {
+  const k = encodeURIComponent($('keyword').value), c = $('category').value;
+  load('/api/v1/search?keyword=' + k + (c ? '&category=' + encodeURIComponent(c) : ''), 'es',
+       d => ({ total: d.page.totalElements, items: d.content }));
+}
+async function cut() {
+  const box = $('pieces'); box.textContent = '';
+  const res = await fetch('/api/v1/search/tokens?text=' + encodeURIComponent($('cutText').value));
+  if (!res.ok) { box.textContent = res.status === 404 ? '아직 없음' : '오류 ' + res.status; return; }
+  for (const p of await res.json()) { const b = document.createElement('b'); b.textContent = p; box.append(b); }
+}
+$('cut').onsubmit = e => { e.preventDefault(); cut(); };
+// 자동완성 (10강). 아직 없으면 아무것도 안 보인다
+$('keyword').oninput = async () => {
+  const box = $('auto'), text = $('keyword').value.trim(); box.innerHTML = ''; box.hidden = true;
+  if (!text) return;
+  const res = await fetch('/api/v1/search/auto?keyword=' + encodeURIComponent(text));
+  if (!res.ok || text !== $('keyword').value.trim()) return;
+  for (const name of await res.json()) {
+    const li = document.createElement('li'); li.textContent = name;
+    li.onclick = () => { $('keyword').value = name; box.hidden = true; find(); }; box.append(li);
+  }
+  box.hidden = !box.children.length;
+};
+$('search').onsubmit = e => { e.preventDefault(); $('auto').hidden = true; find(); };
+$('create').onsubmit = async e => {
+  e.preventDefault();
+  const res = await fetch('/api/v1/products', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: $('newName').value, category: '전자기기', description: '새 상품', price: 1000000 }) });
+  $('msg').textContent = (await res.json()).name + ' 등록됨'; $('keyword').value = $('newName').value; find();
+};
+find();
+cut();
+</script>
+</body>
+</html>
